@@ -81,6 +81,31 @@ run "group_hook_without_tls_verification_warns" {
   ]
 }
 
+run "application_redirect_without_tls_warns" {
+  command = plan
+
+  variables {
+    groups = { platform = { applications = { console = { redirect_url = "http://console.example.com/callback", scopes = ["read_api"] } } } }
+  }
+
+  expect_failures = [
+    check.application_redirect_tls,
+  ]
+}
+
+run "application_redirect_to_localhost_does_not_warn" {
+  command = plan
+
+  variables {
+    groups = { platform = { applications = { console = { redirect_url = "http://localhost:8080/callback", scopes = ["read_api"] } } } }
+  }
+
+  assert {
+    condition     = length(local.applications_without_tls) == 0
+    error_message = "A loopback redirect must not raise the warning."
+  }
+}
+
 run "writable_deploy_key_warns" {
   command = plan
 

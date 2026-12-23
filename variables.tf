@@ -4,7 +4,7 @@ locals {
   day_regex     = "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
   rfc3339_regex = "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
 
-  # Enum sets copied from the gitlabhq/gitlab 19.5 schema, kept in one place so
+  # Enum sets copied from the gitlabhq/gitlab 19.6 schema, kept in one place so
   # the validations follow the provider when GitLab adds values.
   access_token_levels = [
     "no one", "minimal", "guest", "planner", "reporter",
@@ -37,6 +37,11 @@ locals {
     "api", "read_user", "read_api", "read_repository", "write_repository",
     "read_registry", "write_registry", "read_virtual_registry", "write_virtual_registry",
     "create_runner", "manage_runner", "ai_features", "self_rotate", "read_service_ping",
+  ]
+
+  application_scopes = [
+    "api", "read_api", "read_user", "read_repository", "write_repository",
+    "read_registry", "write_registry", "openid", "profile", "email",
   ]
 
   deploy_token_scopes = [
@@ -594,6 +599,7 @@ variable "groups" {
       - service_accounts : Service accounts created in this group or project, keyed by name: name (display name; default the key), username and email (null: GitLab generates them), tokens keyed by name with scopes and exactly one of expires_at (YYYY-MM-DD) or rotation_configuration { expiration_days, rotate_before_days }. They reach nothing until granted through members.
       - shared_with   : Shares keyed by any label: exactly one of group (a groups key) or group_id (an existing group ID), access_level, expires_at (YYYY-MM-DD; null: no expiry).
       - runners       : Runners keyed by name: description (default the name), access_level (ref_protected default, not_protected), tag_list (required unless untagged), untagged, paused, locked, maximum_timeout (seconds, >= 600; null: no runner limit).
+      - applications  : OAuth applications owned by the group (GitLab 19.6+), keyed by name: redirect_url (absolute URI, one per line for several), scopes (api, read_api, read_user, read_repository, write_repository, read_registry, write_registry, openid, profile, email) and confidential (default true; false for browser and native applications, which cannot keep a secret). Changing redirect_url or confidential replaces the application, with a new client ID and secret.
       - labels        : Labels keyed by name: color (#RRGGBB or a CSS colour name), description.
       - badges        : Badges keyed by name: link_url and image_url (http(s); GitLab placeholders such as %%{project_path} allowed, written with a doubled % in HCL strings).
       - hooks         : Premium. Group webhooks keyed by name, with the fields of projects[*].hooks plus subgroup_events and project_events (default false).
@@ -663,6 +669,11 @@ variable "groups" {
       paused          = optional(bool, false)
       locked          = optional(bool, false)
       maximum_timeout = optional(number)
+    })), {})
+    applications = optional(map(object({
+      redirect_url = string
+      scopes       = list(string)
+      confidential = optional(bool, true)
     })), {})
     labels = optional(map(object({
       color       = string
@@ -900,6 +911,16 @@ variable "groups" {
   validation {
     condition     = alltrue([for v in values(var.groups) : v.shared_runners_setting == null || contains(["enabled", "disabled_and_overridable", "disabled_and_unoverridable", "disabled_with_override"], coalesce(v.shared_runners_setting, "-"))])
     error_message = "groups[*].shared_runners_setting must be one of: enabled, disabled_and_overridable, disabled_and_unoverridable, disabled_with_override."
+  }
+
+  validation {
+    condition     = alltrue(flatten([for o in values(var.groups) : [for a in values(o.applications) : [for uri in split("\n", a.redirect_url) : can(regex("^[A-Za-z][A-Za-z0-9+.-]*:[^\\s#]+$", uri))]]]))
+    error_message = "groups[*].applications[*].redirect_url must be absolute URIs with a scheme and no fragment, one per line."
+  }
+
+  validation {
+    condition     = alltrue(flatten([for o in values(var.groups) : [for a in values(o.applications) : length(a.scopes) > 0 && alltrue([for sc in a.scopes : contains(local.application_scopes, sc)])]]))
+    error_message = "groups[*].applications[*].scopes must be non-empty, each one of: ${join(", ", local.application_scopes)}."
   }
 }
 

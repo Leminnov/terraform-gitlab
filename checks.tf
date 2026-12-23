@@ -50,6 +50,12 @@ locals {
     [for k, h in local.group_hooks : "groups[\"${h.group_key}\"].hooks[\"${h.name}\"]" if !h.enable_ssl_verification],
   ))
 
+  # The authorization code only stays on the machine with a loopback host.
+  applications_without_tls = sort([
+    for k, a in local.group_applications : "groups[*].applications[\"${k}\"]"
+    if anytrue([for uri in split("\n", a.redirect_url) : can(regex("(?i)^http:", uri)) && !can(regex("(?i)^http://(localhost|127\\.0\\.0\\.1|\\[::1\\])([:/?]|$)", uri))])
+  ])
+
   writable_deploy_keys = sort([for k, d in local.deploy_keys : "projects[\"${d.project_key}\"].deploy_keys[\"${d.title}\"]" if d.can_push])
 
   protected_branches_with_force_push = sort([
@@ -102,6 +108,13 @@ check "webhook_ssl_verification" {
   assert {
     condition     = length(local.hooks_without_tls_verification) == 0
     error_message = "Webhooks without TLS verification: ${join(", ", local.hooks_without_tls_verification)}. Set enable_ssl_verification = true and give the endpoint a valid certificate."
+  }
+}
+
+check "application_redirect_tls" {
+  assert {
+    condition     = length(local.applications_without_tls) == 0
+    error_message = "OAuth applications redirecting over plain HTTP: ${join(", ", local.applications_without_tls)}. The authorization code travels in clear; use an https:// redirect_url."
   }
 }
 

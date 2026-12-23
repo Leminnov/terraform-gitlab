@@ -53,8 +53,9 @@ context: |
   tag (?ref=vX.Y.Z). Apache-2.0.
 
   Stack: HCL only. required_version >= 1.11.0. Provider pinned with ~> in
-  versions.tf: gitlabhq/gitlab ~> 19.5 (no write-only argument on any resource
-  used here). Tested on gitlab.com. Every tool is pinned in mise.toml.
+  versions.tf: gitlabhq/gitlab ~> 19.6 (its write-only arguments, for project
+  variables and project hook tokens only, are not used yet). Tested on
+  gitlab.com. Every tool is pinned in mise.toml.
 
   Layout: resources, each labelled `this` (groups: level_1 to level_7, one
   block per depth), live in themed files listed in the header of main.tf:
@@ -113,7 +114,7 @@ rules:
     - Classify the change as semver major/minor/patch per terraform-versioning and list every input or output whose type, default or meaning changes
     - State what lands in state; a new secret-bearing input must follow terraform-security (write-only argument plus a *_wo_version companion), or justify why the provider offers none
   specs:
-    - Reuse the capability directories under openspec/specs (module-contract, groups, projects, repository-protection, access-management, service-accounts, ci-variables, deploy-tokens, deploy-keys, access-tokens, pipeline-schedules, runners, project-ci-settings, registry-protection, repository-files, kubernetes-agents, labels-and-badges, webhooks, premium-features, security-guardrails); add a new one only for a new module area
+    - Reuse the capability directories under openspec/specs (module-contract, groups, projects, repository-protection, access-management, group-applications, service-accounts, ci-variables, deploy-tokens, deploy-keys, access-tokens, pipeline-schedules, runners, project-ci-settings, registry-protection, repository-files, kubernetes-agents, labels-and-badges, webhooks, premium-features, security-guardrails); add a new one only for a new module area
     - Write requirements against the module's observable contract - input shape, plan-time validation errors, resources and arguments produced, outputs, empty second plan - not against provider internals
     - Give every validation block a scenario with the rejected input, and every check block a scenario with the warned input
   design:

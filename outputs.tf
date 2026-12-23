@@ -89,6 +89,24 @@ output "project_deploy_tokens" {
   sensitive = true
 }
 
+output "group_applications" {
+  description = "OAuth applications keyed \"<group key>:<name>\": application_id (the OAuth client ID), redirect_url, scopes and confidential"
+  value = {
+    for k, a in gitlab_group_application.this : k => {
+      application_id = a.application_id
+      redirect_url   = a.redirect_url
+      scopes         = a.scopes
+      confidential   = a.confidential
+    }
+  }
+}
+
+output "group_application_secrets" {
+  description = "OAuth client secrets keyed \"<group key>:<name>\"; null for an imported application. Sensitive."
+  value       = { for k, a in gitlab_group_application.this : k => a.secret }
+  sensitive   = true
+}
+
 output "service_accounts" {
   description = "Service accounts keyed like the service_accounts input, or \"<owner key>:<name>\" for created groups and projects: id (the service account's user ID), username and email"
   value = merge(

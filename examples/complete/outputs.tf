@@ -21,6 +21,17 @@ output "gitlab_runner_tokens" {
   sensitive   = true
 }
 
+output "group_applications" {
+  description = "OAuth applications keyed \"<group key>:<name>\", with their client ID"
+  value       = module.gitlab_management.group_applications
+}
+
+output "group_application_secrets" {
+  description = "OAuth client secrets keyed \"<group key>:<name>\"; read with tofu output -json"
+  value       = module.gitlab_management.group_application_secrets
+  sensitive   = true
+}
+
 output "service_account_tokens" {
   description = "Service account tokens keyed \"<service account key>:<token name>\"; read with tofu output -json"
   value       = module.gitlab_management.service_account_tokens

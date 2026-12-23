@@ -8,7 +8,7 @@ terraform {
   required_providers {
     gitlab = {
       source  = "gitlabhq/gitlab"
-      version = "~> 19.5"
+      version = "~> 19.6"
     }
   }
 
@@ -105,7 +105,8 @@ module "gitlab_management" {
   groups = {
     for k, v in {
       (local.tree) = merge(local.throwaway_group, {
-        members = { bot = { service_account = "it-${var.suffix}", access_level = "reporter" } }
+        members      = { bot = { service_account = "it-${var.suffix}", access_level = "reporter" } }
+        applications = { console = { redirect_url = "https://console.example.com/callback", scopes = ["read_user"], confidential = false } }
       })
       "${local.tree}/team" = merge(local.throwaway_group, {
         service_accounts = { deployer = { tokens = { ci = { scopes = ["read_api"], rotation_configuration = { expiration_days = 30, rotate_before_days = 7 } } } } }
@@ -290,6 +291,11 @@ output "pipeline_trigger_tokens" {
   description = "Pipeline trigger tokens of the tree, read by run.sh"
   value       = module.gitlab_management.pipeline_trigger_tokens
   sensitive   = true
+}
+
+output "group_applications" {
+  description = "Group applications of the tree, read by run.sh"
+  value       = module.gitlab_management.group_applications
 }
 
 output "service_account_tokens" {

@@ -7,7 +7,7 @@ each group and project (service accounts, opt-in CI hardening, registry
 protection, repository files, Kubernetes agents, ...), and manages GitLab CI/CD
 settings on existing groups and projects: CI/CD variables, group deploy tokens,
 pipeline schedules and their variables, runners, group and project access
-tokens, and service accounts. Published at
+tokens, service accounts, and OAuth applications of created groups. Published at
 `gitlab.com/leminnov/terraform/modules/gitlab-management`; consumers pin a git tag.
 Planning uses OpenSpec (`openspec/`; `openspec/specs/` is the current contract).
 Engineering standards live in the `quality`, `repository`, `terraform`, `git`,
@@ -31,12 +31,13 @@ The checkable form of each line is the `quality` store (`quality-simplicity`,
 - Secrets: a new secret-bearing input is `sensitive = true` + `ephemeral = true`, has no
   default, and reaches the provider through a write-only `*_wo` argument with a
   `*_wo_version` companion. Where the provider has no write-only argument, say so and
-  list the value in `SECURITY.md` (what lands in state). Known exceptions today (provider
-  19.5 has no write-only argument for them): CI variable and schedule variable values,
-  secure file contents and webhook `token` / `signing_token`, sent through
-  `sensitive()` because `for_each` iterates the inputs (`DEVIATION(terraform-variables)`),
-  and every token GitLab creates. Every output carrying a token is `sensitive`; no
-  output returns a variable value.
+  list the value in `SECURITY.md` (what lands in state). Known exceptions today: CI variable
+  and schedule variable values, secure file contents and webhook `token` / `signing_token`,
+  sent through `sensitive()` because `for_each` iterates the inputs
+  (`DEVIATION(terraform-variables)`), and every token and OAuth client secret GitLab creates.
+  Provider 19.6 adds `*_wo` arguments for project variables and project hook tokens only, not
+  used yet. Every output carrying a token or a client secret is `sensitive`; no output returns
+  a variable value.
 - `for_each` over `count`; resource label `this`; snake_case everywhere. Keys are stable:
   fan-out `"<entry>_<target>"`, created groups and projects by their path, objects nested
   in them `"<owner key>:<item key>"` (so standalone keys may not contain `:`), service

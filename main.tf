@@ -5,8 +5,8 @@
 #   access.tf   gitlab_group_deploy_token, gitlab_group_access_token,
 #               gitlab_project_access_token (and the moved block from
 #               gitlab_deploy_token), gitlab_project_deploy_token,
-#               gitlab_deploy_key, gitlab_group_membership,
-#               gitlab_project_membership, gitlab_group_share_group,
+#               gitlab_deploy_key, gitlab_group_application,
+#               gitlab_group_membership, gitlab_project_membership, gitlab_group_share_group,
 #               gitlab_project_share_group, gitlab_deploy_key_enable
 #   service_accounts.tf gitlab_group_service_account,
 #               gitlab_project_service_account and their access tokens

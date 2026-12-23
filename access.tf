@@ -1,5 +1,5 @@
-# Credentials and access: deploy tokens, deploy keys, access tokens, user
-# memberships and group shares.
+# Credentials and access: deploy tokens, deploy keys, access tokens, OAuth
+# applications, user memberships and group shares.
 
 # gitlab_deploy_token was removed in provider 19.0; since 19.1 the provider
 # moves its state to gitlab_group_deploy_token, so existing tokens are kept.
@@ -60,6 +60,16 @@ resource "gitlab_deploy_key" "this" {
   key        = each.value.key
   expires_at = each.value.expires_at
   can_push   = each.value.can_push
+}
+
+resource "gitlab_group_application" "this" {
+  for_each = local.group_applications
+
+  group        = each.value.group
+  name         = each.value.name
+  redirect_url = each.value.redirect_url
+  scopes       = each.value.scopes
+  confidential = each.value.confidential
 }
 
 resource "gitlab_group_membership" "this" {

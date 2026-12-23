@@ -7,6 +7,8 @@ project follows [Semantic Versioning](https://semver.org). Sections before
 
 ## [Unreleased]
 
+## [14.0.0] - 2026-12-23
+
 ### Changed (breaking)
 
 - Provider floor raised from `gitlabhq/gitlab ~> 19.5` to `~> 19.6`, the first version with `gitlab_group_application`. Upgrade: bump the module `?ref=` and run `tofu init -upgrade`. No input, output or address changes: with the same inputs the module plans nothing new.

@@ -51,7 +51,7 @@ CI validates every example and runs the unit suite on OpenTofu 1.11.14 and 1.13.
 provider "gitlab" {}
 
 module "gitlab_management" {
-  source = "git::https://gitlab.com/leminnov/terraform/modules/gitlab-management.git?ref=v13.1.1"
+  source = "git::https://gitlab.com/leminnov/terraform/modules/gitlab-management.git?ref=v14.0.0"
 
   group_variables = {
     pipeline_log_level = {
@@ -67,7 +67,7 @@ module "gitlab_management" {
 
 ```hcl
 module "gitlab_management" {
-  source = "git::https://gitlab.com/leminnov/terraform/modules/gitlab-management.git?ref=v13.1.1"
+  source = "git::https://gitlab.com/leminnov/terraform/modules/gitlab-management.git?ref=v14.0.0"
 
   parent_group_id = 6055239 # an existing group you own
 
@@ -92,7 +92,7 @@ module "gitlab_management" {
 
 ```hcl
 module "gitlab_management" {
-  source = "git::https://gitlab.com/leminnov/terraform/modules/gitlab-management.git?ref=v13.1.1"
+  source = "git::https://gitlab.com/leminnov/terraform/modules/gitlab-management.git?ref=v14.0.0"
 
   deploy_tokens = {
     registry = {
@@ -141,7 +141,7 @@ Every input is a map and defaults to `{}`; leave an input out, or set it to `{}`
 
 ```hcl
 module "gitlab_management" {
-  source = "git::https://gitlab.com/leminnov/terraform/modules/gitlab-management.git?ref=v13.1.1"
+  source = "git::https://gitlab.com/leminnov/terraform/modules/gitlab-management.git?ref=v14.0.0"
 
   gitlab_runners = var.enable_runner ? {
     ci = {

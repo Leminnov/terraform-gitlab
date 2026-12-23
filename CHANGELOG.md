@@ -7,6 +7,15 @@ project follows [Semantic Versioning](https://semver.org). Sections before
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- Provider floor raised from `gitlabhq/gitlab ~> 19.5` to `~> 19.6`, the first version with `gitlab_group_application`. Upgrade: bump the module `?ref=` and run `tofu init -upgrade`. No input, output or address changes: with the same inputs the module plans nothing new.
+
+### Added
+
+- `groups[*].applications` creates OAuth applications owned by a created group (GitLab 19.6 or later): `redirect_url` (one absolute URI per line), `scopes` and `confidential` (default `true`). New outputs `group_applications` (client ID and settings) and `group_application_secrets` (sensitive, stored in state). To adopt an application created in the GitLab UI and keep its client ID, import it in the root module: `import { to = module.<name>.gitlab_group_application.this["<group key>:<name>"] id = "<numeric group ID>:<application ID>" }`.
+- Plan-time warning `application_redirect_tls`: an application redirects over `http://` to another machine than the local one.
+
 ### Fixed
 
 - `mise run release` no longer refuses a long `## [Unreleased]` section as empty: under `pipefail`, `grep -q` stopping at its first match failed the check.

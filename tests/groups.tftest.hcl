@@ -287,3 +287,95 @@ run "permanent_removal_while_archiving_is_rejected" {
     var.groups,
   ]
 }
+
+run "group_applications" {
+  command = plan
+
+  variables {
+    groups = {
+      platform = {
+        applications = {
+          console = { redirect_url = "https://console.example.com/callback", scopes = ["read_api"], confidential = false }
+        }
+      }
+      "platform/infra" = {
+        applications = {
+          console = { redirect_url = "https://a.example.com/cb\ncom.example.app:/cb", scopes = ["openid", "email"] }
+        }
+      }
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      keys(gitlab_group_application.this) == ["platform/infra:console", "platform:console"],
+      gitlab_group_application.this["platform:console"].group == "1000",
+      gitlab_group_application.this["platform:console"].name == "console",
+      gitlab_group_application.this["platform:console"].redirect_url == "https://console.example.com/callback",
+      gitlab_group_application.this["platform:console"].scopes == toset(["read_api"]),
+      gitlab_group_application.this["platform:console"].confidential == false,
+    ])
+    error_message = "Applications must be keyed \"<group key>:<name>\", owned by their created group and sent as declared."
+  }
+  assert {
+    condition     = gitlab_group_application.this["platform/infra:console"].confidential == true
+    error_message = "Applications must be confidential by default."
+  }
+  assert {
+    condition = alltrue([
+      output.group_applications["platform:console"].confidential == false,
+      !issensitive(output.group_applications),
+      issensitive(output.group_application_secrets),
+      keys(nonsensitive(output.group_application_secrets)) == ["platform/infra:console", "platform:console"],
+    ])
+    error_message = "The client ID output must be readable and the client secret output sensitive, both keyed like the resource."
+  }
+}
+
+run "application_redirect_url_without_a_scheme_is_rejected" {
+  command = plan
+
+  variables {
+    groups = { platform = { applications = { console = { redirect_url = "console.example.com/callback", scopes = ["read_api"] } } } }
+  }
+
+  expect_failures = [
+    var.groups,
+  ]
+}
+
+run "application_redirect_url_with_a_fragment_is_rejected" {
+  command = plan
+
+  variables {
+    groups = { platform = { applications = { console = { redirect_url = "https://console.example.com/#/callback", scopes = ["read_api"] } } } }
+  }
+
+  expect_failures = [
+    var.groups,
+  ]
+}
+
+run "application_administrator_scope_is_rejected" {
+  command = plan
+
+  variables {
+    groups = { platform = { applications = { console = { redirect_url = "https://console.example.com/callback", scopes = ["sudo"] } } } }
+  }
+
+  expect_failures = [
+    var.groups,
+  ]
+}
+
+run "application_without_scope_is_rejected" {
+  command = plan
+
+  variables {
+    groups = { platform = { applications = { console = { redirect_url = "https://console.example.com/callback", scopes = [] } } } }
+  }
+
+  expect_failures = [
+    var.groups,
+  ]
+}

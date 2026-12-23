@@ -44,7 +44,11 @@ module "gitlab_management" {
   groups = {
     platform = {
       description = "Platform team"
-      labels      = { bug = { color = "#d9534f" } }
+      # An OAuth application signing users in; its client ID and secret are outputs.
+      applications = {
+        console = { redirect_url = "https://console.example.com/oauth/callback", scopes = ["openid", "profile", "email"] }
+      }
+      labels = { bug = { color = "#d9534f" } }
       badges = {
         pipeline = {
           link_url  = "https://gitlab.com/%%{project_path}/-/pipelines"

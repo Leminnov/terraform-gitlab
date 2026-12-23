@@ -1,5 +1,5 @@
 # Upgrade fixture, step 2: the same state planned with this module on provider
-# 19.5, after the upgrade-note edits (full schedule ref, an expiry on every
+# 19.6, after the upgrade-note edits (full schedule ref, an expiry on every
 # deploy token). run.sh replaces @MODULE_DIR@ with the repository root.
 terraform {
   required_version = ">= 1.11.0"
@@ -7,7 +7,7 @@ terraform {
   required_providers {
     gitlab = {
       source  = "gitlabhq/gitlab"
-      version = "~> 19.5"
+      version = "~> 19.6"
     }
   }
 

@@ -18,7 +18,7 @@
 # trigger token), empty second plan, destroy, then the destroyed deploy token
 # must be revoked. On a gitlab.com Free namespace the group and project access
 # tokens are skipped: gitlab.com offers them on Premium and Ultimate only. upgrade: apply v12.0.0 on
-# provider 18.11, plan this module on 19.5 and require the deploy token that
+# provider 18.11, plan this module on 19.6 and require the deploy token that
 # already had an expiry to be moved without replacement and the undated one to
 # be replaced once, apply, empty second plan, destroy. Everything is destroyed
 # on exit, also on failure. No token is ever printed or passed as an argument.
@@ -215,6 +215,18 @@ print("form = \"token=%s\"\nform = \"ref=it-no-such-ref\"" % json.load(sys.stdin
     curl_api --config - -s -o /dev/null -w '%{http_code}' "$api_url/projects/$api_id/trigger/pipeline")
   [ "$code" = 400 ] || fail "trigger token check (HTTP $code)"
   log "pipeline trigger token authenticates"
+
+  # The tree's group application, as GitLab stores it.
+  local tree_id
+  tree_id=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]]["id"])' "$work/groups.json" "$tree")
+  api "groups/$tree_id/applications" | python3 -I -c '
+import json, sys
+want = json.loads(sys.argv[1])
+got = {a["application_id"]: a for a in json.load(sys.stdin)}[want["application_id"]]
+assert not got["confidential"] and got["scopes"] == ["read_user"], "group application: %s" % got' \
+    "$(tofu -chdir="$dir" output -json group_applications | python3 -I -c 'import json,sys; print(json.dumps(json.load(sys.stdin)[sys.argv[1]]))' "$tree:console")" ||
+    fail "group application"
+  log "group application exists with its client ID"
 
   # Service accounts: each token reads team/api through its membership.
   local sa_key

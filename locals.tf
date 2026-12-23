@@ -272,6 +272,12 @@ locals {
     }
   ]...)
 
+  group_applications = merge([
+    for gk, g in var.groups : {
+      for name, a in g.applications : "${gk}:${name}" => merge(a, { name = name, group = local.group_ids[gk] })
+    }
+  ]...)
+
   group_shares = merge([
     for gk, g in var.groups : {
       for name, sh in g.shared_with : "${gk}:${name}" => merge(sh, {

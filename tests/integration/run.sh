@@ -257,7 +257,9 @@ assert [f["name"] for f in json.load(sys.stdin)] == ["it.txt"], "secure file"' |
 
   local runner_id
   runner_id=$(tofu -chdir="$dir" output -json gitlab_runners | python3 -I -c 'import json,sys; print(json.load(sys.stdin)[sys.argv[1]]["id"])' "$tree/team/api:build")
-  api "projects/$tools_id/runners" | python3 -I -c '
+  # Project runners only: the unfiltered list is unordered, paginated, and also
+  # holds the group and gitlab.com instance runners.
+  api "projects/$tools_id/runners?type=project_type&per_page=100" | python3 -I -c '
 import json, sys
 assert int(sys.argv[1]) in [r["id"] for r in json.load(sys.stdin)], "runner not enabled in tools"' "$runner_id" || fail "runner enablement"
   api "projects/$tools_id/deploy_keys" | python3 -I -c '

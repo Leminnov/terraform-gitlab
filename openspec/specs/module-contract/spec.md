@@ -6,15 +6,15 @@ Cross-cutting contract of the module: supported tooling and provider, how list i
 ## Requirements
 
 ### Requirement: Supported tooling and provider
-The module SHALL declare `required_version = ">= 1.11.0"` and SHALL pin `gitlabhq/gitlab ~> 19.5` in `versions.tf`. It SHALL work on OpenTofu, and SHALL be tested on OpenTofu 1.11 and on the version pinned in `mise.toml`, against gitlab.com.
+The module SHALL declare `required_version = ">= 1.11.0"` and SHALL pin `gitlabhq/gitlab ~> 19.6` in `versions.tf`. It SHALL work on OpenTofu, and SHALL be tested on OpenTofu 1.11 and on the version pinned in `mise.toml`, against gitlab.com.
 
 #### Scenario: Provider resolution
 - **WHEN** the module is initialised
-- **THEN** the gitlab provider resolves to a 19.x release at or above 19.5
+- **THEN** the gitlab provider resolves to a 19.x release at or above 19.6
 
 #### Scenario: Provider below the floor
-- **WHEN** the caller's lock file pins provider 18.11
-- **THEN** initialisation fails on the `~> 19.5` constraint until the lock is upgraded
+- **WHEN** the caller's lock file pins provider 19.5
+- **THEN** initialisation fails on the `~> 19.6` constraint until the lock is upgraded
 
 ### Requirement: No provider or backend configuration
 The module SHALL NOT contain `provider {}` or `backend {}` blocks, `local-exec` provisioners or calls to a GitLab CLI or API; the caller configures the gitlab provider (base URL, token) and the state backend.
@@ -61,12 +61,13 @@ CI variable values, pipeline schedule variable values and secure file contents S
 - **THEN** the plan shows the content as `(sensitive value)`
 
 ### Requirement: What lands in state is documented
-The module SHALL list in `SECURITY.md` every secret that lands in state, with its mitigation, because provider 19.5 offers no write-only argument for any of them:
+The module SHALL list in `SECURITY.md`, with its mitigation, every secret that lands in state:
 - CI variable values (standalone and nested);
 - schedule variable values;
 - secure file contents;
 - webhook `token` and `signing_token`;
-- every created token: group and project deploy tokens, group and project access tokens, service-account tokens, runner tokens, pipeline trigger tokens and Kubernetes agent tokens.
+- every created token: deploy and access tokens (group and project), service-account, runner, pipeline trigger and Kubernetes agent tokens;
+- the client secret of every created group application.
 
 #### Scenario: New secret-bearing attribute
 - **WHEN** a change sends a new secret to the provider or exposes a new token
@@ -80,6 +81,10 @@ The module SHALL list in `SECURITY.md` every secret that lands in state, with it
 - **WHEN** a service account declares a token
 - **THEN** `SECURITY.md` lists `gitlab_group_service_account_access_token.this[*].token` and `gitlab_project_service_account_access_token.this[*].token` as stored in state, with their rotation
 
+#### Scenario: Group application secret
+- **WHEN** a group declares an application
+- **THEN** `SECURITY.md` lists `gitlab_group_application.this[*].secret` as stored in state, with its rotation
+
 ### Requirement: Output set
 The module SHALL expose exactly these outputs:
 - `groups`, `projects`;
@@ -89,21 +94,23 @@ The module SHALL expose exactly these outputs:
 - `gitlab_runners`, `gitlab_runner_tokens`;
 - `group_access_tokens`, `project_access_tokens`;
 - `service_accounts`, `service_account_tokens`;
+- `group_applications`, `group_application_secrets`;
 - `kubernetes_agent_tokens`.
-
-Every output carrying a token SHALL be `sensitive`, and none SHALL echo a variable value or a secure file.
 
 #### Scenario: Removed output referenced
 - **WHEN** a caller upgrading from v12 references `module.<name>.all_tokens` or `module.<name>.group_variables`
 - **THEN** the plan fails with an unsupported attribute error, and the upgrade note names the replacement output
 
-#### Scenario: Token output displayed
-- **WHEN** `tofu output` is run without `-json` on a root module re-exporting `deploy_tokens`
-- **THEN** the value is shown as `<sensitive>`
-
 #### Scenario: Nested tokens in the shared outputs
 - **WHEN** group `platform` declares the deploy token `registry` and `deploy_tokens` also declares a standalone token
 - **THEN** `deploy_tokens` holds both, keyed `platform:registry` and `"<entry>_<group>"`
+
+### Requirement: Secret outputs are sensitive
+Every output carrying a token or a client secret SHALL be `sensitive`, and none SHALL echo a variable value or a secure file.
+
+#### Scenario: Token output displayed
+- **WHEN** `tofu output` is run without `-json` on a root module re-exporting `deploy_tokens`
+- **THEN** the value is shown as `<sensitive>`
 
 ### Requirement: Empty second plan
 After a successful apply, a second plan with unchanged inputs SHALL report no change for every resource the module creates.

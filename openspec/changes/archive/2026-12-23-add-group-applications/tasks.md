@@ -22,5 +22,5 @@
 
 - [x] 4.1 `tofu fmt`, `tofu validate` (module and examples), `tflint --recursive`, `mise run test`, also on OpenTofu 1.11.14; `mise run spec-validate`; `pre-commit run -a`.
 - [x] 4.2 Plan against a real group with an `import` block for an existing application: 1 to import, nothing to add, change or destroy.
-- [ ] 4.3 `mise run test-integration` on the sandbox (maintainer, before the release).
-- [ ] 4.4 README compatibility row for 14.0.0, with the result of 4.3.
+- [x] 4.3 `mise run test-integration` on the sandbox (maintainer, before the release).
+- [x] 4.4 README compatibility row for 14.0.0, with the result of 4.3.

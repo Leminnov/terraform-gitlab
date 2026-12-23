@@ -14,12 +14,12 @@ The module SHALL declare `required_version = ">= 1.11.0"` and SHALL pin `gitlabh
 - **THEN** initialisation fails on the `~> 19.6` constraint until the lock is upgraded
 
 ### Requirement: What lands in state is documented
-The module SHALL list in `SECURITY.md` every secret that lands in state, with its mitigation, because the module sends or reads them through plain attributes:
+The module SHALL list in `SECURITY.md`, with its mitigation, every secret that lands in state:
 - CI variable values (standalone and nested);
 - schedule variable values;
 - secure file contents;
 - webhook `token` and `signing_token`;
-- every created token: group and project deploy tokens, group and project access tokens, service-account tokens, runner tokens, pipeline trigger tokens and Kubernetes agent tokens;
+- every created token: deploy and access tokens (group and project), service-account, runner, pipeline trigger and Kubernetes agent tokens;
 - the client secret of every created group application.
 
 #### Scenario: New secret-bearing attribute
@@ -50,7 +50,7 @@ The module SHALL expose exactly these outputs:
 - `group_applications`, `group_application_secrets`;
 - `kubernetes_agent_tokens`.
 
-Every output carrying a token or a client secret SHALL be `sensitive`, and none SHALL echo a variable value or a secure file.
+Every output carrying a secret SHALL be `sensitive`; none SHALL echo a variable value or secure file.
 
 #### Scenario: Removed output referenced
 - **WHEN** a caller upgrading from v12 references `module.<name>.all_tokens` or `module.<name>.group_variables`
